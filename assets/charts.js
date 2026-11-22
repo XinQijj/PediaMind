@@ -198,7 +198,22 @@
     const C = D.diagnosis.clinical;
     root.insertAdjacentHTML("beforeend", table(["设定（测试集）", "主要诊断与医生一致", "95% CI", "医生的诊断在列出的诊断里", "平均列出"],
       C.map((r) => [esc(r.name), f1(r.primary), r.primary_ci.map(f1).join("–"), f1(r.listed), r.n_listed.toFixed(1)]),
-      C.findIndex((r) => r.name.startsWith("知识库每答一题重算，问 5"))));
+      C.findIndex((r) => r.name.startsWith("网站现在"))));
+  }
+  function dxbroad(root) {
+    const B = D.broad, ci = (r) => (r.top1_ci ? r.top1_ci.map(f1).join("–") : "—");
+    root.insertAdjacentHTML("beforeend",
+      `<p class="small muted" style="margin:6px 0 4px">超出 10 种常见病的儿科考试题（${B.exam_n} 道，CMExam + CMB）</p>`
+      + table(["做法", "第 1 个就对", "95% CI", "前 3 个里有"], B.exam.map((r) => [esc(r.name), f1(r.top1), ci(r), f1(r.top3)]),
+        B.exam.findIndex((r) => r.chosen))
+      + `<p class="small muted" style="margin:12px 0 4px">测试集里走这条路的问诊（${B.imcs_n} 段，医生的诊断是 10 种常见病之一）</p>`
+      + table(["做法", "主要诊断与医生一致", "医生的诊断在列出的诊断里"], B.imcs.map((r) => [esc(r.name), f1(r.primary), f1(r.listed)]),
+        B.imcs.findIndex((r) => r.chosen)));
+  }
+  function dxcal(root) {
+    const C = D.calibration;
+    root.insertAdjacentHTML("beforeend", table(["测试集 3,244 条", "负对数似然", "Brier", "显示的概率的误差 ECE（分）"],
+      C.rows.map((r) => [esc(r.name), r.nll.toFixed(3), r.brier.toFixed(3), f1(r.ece_shown)]), 1));
   }
   function arms811(root) {
     const A = D.arms811;
@@ -206,10 +221,14 @@
       A.map((a) => [esc(a.name), f1(a.k3), f1(a.recall), a.ci.map(f1).join("–"), f1(a.k10), f1(a.pos)]), A.length - 1);
   }
   function stopping(root) {
-    const S = D.stopping;
-    root.innerHTML = table(["停止阈值", "平均问几个", "召回", "孩子确有的症状", "每问命中率"],
-      Object.entries(S).map(([th, m]) => [`${Math.round(th * 100)}%${th === "0.20" ? "（网站所用）" : ""}`, f1(m.questions_mean), f1(m.recall), f1(m.pos_recall), m.hit_per_question + "%"]),
-      Object.keys(S).indexOf("0.20"));
+    const S = D.stopping_dynamic, R = S.rows;
+    const ks = [...Array(11).keys()];
+    root.innerHTML = table(["停止规则（测试集 811 段）", "平均追问", "召回", "95% CI", "孩子确有的症状", "主要诊断一致", "在列出的诊断里"],
+      R.map((r) => [esc(r.name), r.followups.toFixed(2), f1(r.recall), r.recall_ci.map(f1).join("–"), f1(r.pos_recall), f1(r.primary), f1(r.listed)]),
+      R.findIndex((r) => r.chosen))
+      + `<p class="small muted" style="margin:10px 0 4px">每段问诊追问几个（段数）</p>`
+      + table(["追问个数", ...ks.map(String)], [["原来（最多 5 个）", ...ks.map((k) => S.dist_old[k] || "–")],
+        ["现在（动态）", ...ks.map((k) => S.dist_new[k] || "–")]], 1);
   }
 
   // ---------------------------------------------------------------- 6. replay: simulated parent
@@ -269,6 +288,10 @@
         ask_h1: n.ask_hit_at_1, kb_h1: n.kb_hit_at_1, ask_h5: n.ask_hit_at_5, kb_h5: n.kb_hit_at_5 }[e.dataset.fact];
       if (v !== undefined) e.textContent = typeof v === "number" && v >= 1000 ? v.toLocaleString("en-US") : v;
     });
+    document.querySelectorAll("[data-cal]").forEach((e) => {
+      const v = { gain: f1(D.calibration.dev_cv_gain), T: String(D.calibration.T) }[e.dataset.cal];
+      if (v !== undefined) e.textContent = v;
+    });
   }
   D.nextq.ask_hit_at_1 = D.nextq["ask_hit@1"]; D.nextq.ask_hit_at_5 = D.nextq["ask_hit@5"];
   D.nextq.kb_hit_at_1 = D.nextq["kb_hit@1"]; D.nextq.kb_hit_at_5 = D.nextq["kb_hit@5"];
@@ -281,7 +304,7 @@
     document.addEventListener("keydown", (e) => { if (e.key === "Escape") lb.classList.remove("on"); });
   }
 
-  const run = { dumbbell, curves, record, understand, dxbars, dxclinical, arms811, stopping, replay };
+  const run = { dumbbell, curves, record, understand, dxbars, dxclinical, dxbroad, dxcal, arms811, stopping, replay };
   document.querySelectorAll("[data-chart]").forEach((e) => run[e.dataset.chart](e));
   facts();
   lightbox();

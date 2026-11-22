@@ -448,65 +448,223 @@ window.PM_DATA = {
     "listed": 89.5,
     "n_listed": 2.56,
     "n": 200
+   },
+   {
+    "name": "网站现在：动态追问，问到能下诊断为止",
+    "primary": 58.4,
+    "primary_ci": [
+     55.0,
+     61.7
+    ],
+    "listed": 89.0,
+    "n_listed": 2.58,
+    "n": 811
    }
   ]
  },
- "stopping": {
-  "0.10": {
-   "recall": 70.2,
-   "recall_ci": [
-    68.0,
-    72.5
-   ],
-   "pos_recall": 67.7,
-   "questions_mean": 8.71,
-   "hit_per_question": 22.9,
-   "repeats": 0
+ "stopping_dynamic": {
+  "rows": [
+   {
+    "name": "原来：最多 5 个，候选都 < 20% 就停",
+    "chosen": false,
+    "followups": 4.41,
+    "recall": 52.9,
+    "recall_ci": [
+     50.3,
+     55.7
+    ],
+    "pos_recall": 49.8,
+    "primary": 58.1,
+    "primary_ci": [
+     54.6,
+     61.2
+    ],
+    "listed": 88.9
+   },
+   {
+    "name": "同样条件，最多 3 个",
+    "chosen": false,
+    "followups": 2.87,
+    "recall": 43.2,
+    "recall_ci": [
+     40.7,
+     45.7
+    ],
+    "pos_recall": 39.2,
+    "primary": 56.0,
+    "primary_ci": [
+     52.3,
+     59.2
+    ],
+    "listed": 87.4
+   },
+   {
+    "name": "20% 条件，最多 10 个",
+    "chosen": false,
+    "followups": 5.31,
+    "recall": 57.0,
+    "recall_ci": [
+     54.4,
+     59.6
+    ],
+    "pos_recall": 54.3,
+    "primary": 57.8,
+    "primary_ci": [
+     54.3,
+     61.0
+    ],
+    "listed": 88.5
+   },
+   {
+    "name": "15% 条件，最多 10 个",
+    "chosen": false,
+    "followups": 6.89,
+    "recall": 64.8,
+    "recall_ci": [
+     62.6,
+     67.3
+    ],
+    "pos_recall": 62.8,
+    "primary": 58.9,
+    "primary_ci": [
+     55.5,
+     62.1
+    ],
+    "listed": 89.0
+   },
+   {
+    "name": "10% 条件，最多 10 个",
+    "chosen": false,
+    "followups": 8.56,
+    "recall": 69.7,
+    "recall_ci": [
+     67.5,
+     72.1
+    ],
+    "pos_recall": 67.6,
+    "primary": 58.7,
+    "primary_ci": [
+     55.2,
+     61.9
+    ],
+    "listed": 88.9
+   },
+   {
+    "name": "现在：问到能下诊断为止（动态）",
+    "chosen": true,
+    "followups": 5.12,
+    "recall": 54.5,
+    "recall_ci": [
+     51.9,
+     57.1
+    ],
+    "pos_recall": 51.5,
+    "primary": 58.4,
+    "primary_ci": [
+     55.0,
+     61.7
+    ],
+    "listed": 89.0
+   }
+  ],
+  "dist_old": {
+   "0": 6,
+   "1": 36,
+   "2": 14,
+   "3": 59,
+   "4": 144,
+   "5": 552
   },
-  "0.15": {
-   "recall": 65.4,
-   "recall_ci": [
-    63.2,
-    67.8
-   ],
-   "pos_recall": 63.3,
-   "questions_mean": 7.02,
-   "hit_per_question": 26.4,
-   "repeats": 0
+  "dist_new": {
+   "0": 64,
+   "1": 14,
+   "2": 44,
+   "3": 152,
+   "4": 72,
+   "5": 85,
+   "6": 107,
+   "7": 92,
+   "8": 82,
+   "9": 48,
+   "10": 51
   },
-  "0.20": {
-   "recall": 57.1,
-   "recall_ci": [
-    54.5,
-    59.6
-   ],
-   "pos_recall": 54.3,
-   "questions_mean": 5.35,
-   "hit_per_question": 30.6,
-   "repeats": 0
+  "reasons": {
+   "diagnosis_settled": 397,
+   "nothing_likely_left": 363,
+   "max": 51
   },
-  "0.25": {
-   "recall": 49.6,
-   "recall_ci": [
-    47.0,
-    52.3
-   ],
-   "pos_recall": 46.0,
-   "questions_mean": 4.03,
-   "hit_per_question": 35.0,
-   "repeats": 0
-  },
-  "0.30": {
-   "recall": 43.5,
-   "recall_ci": [
-    40.9,
-    46.1
-   ],
-   "pos_recall": 39.5,
-   "questions_mean": 3.06,
-   "hit_per_question": 39.4,
-   "repeats": 0
+  "rules": {
+   "max": 10,
+   "open": 0.15,
+   "settled": "p>=0.5",
+   "settled_share": 0.3
   }
+ },
+ "calibration": {
+  "T": 0.8,
+  "dev_cv_gain": 1.73,
+  "rows": [
+   {
+    "name": "原始概率",
+    "nll": 1.2275,
+    "brier": 0.5982,
+    "ece_shown": 5.79
+   },
+   {
+    "name": "校准后（T = 0.8，网站所用）",
+    "nll": 1.215,
+    "brier": 0.5992,
+    "ece_shown": 6.6
+   }
+  ]
+ },
+ "broad": {
+  "imcs_n": 72,
+  "exam_n": 62,
+  "imcs": [
+   {
+    "name": "只用常见病诊断模型",
+    "primary": 50.0,
+    "listed": 88.9
+   },
+   {
+    "name": "第一版：只能在候选里选",
+    "primary": 42.4,
+    "listed": 98.5
+   },
+   {
+    "name": "网站现在：可写更具体的诊断",
+    "primary": 47.2,
+    "listed": 86.1,
+    "chosen": true
+   }
+  ],
+  "exam": [
+   {
+    "name": "第一版：只能在候选里选",
+    "top1": 59.7,
+    "top3": 61.3
+   },
+   {
+    "name": "网站现在",
+    "top1": 72.6,
+    "top1_ci": [
+     61.3,
+     83.9
+    ],
+    "top3": 80.6,
+    "chosen": true
+   },
+   {
+    "name": "参照：Kimi 单独作答（同样的信息，不给候选）",
+    "top1": 80.6,
+    "top1_ci": [
+     71.0,
+     90.3
+    ],
+    "top3": 87.1
+   }
+  ]
  },
  "examples": [
   {
