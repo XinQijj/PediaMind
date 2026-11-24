@@ -210,6 +210,17 @@
       + table(["做法", "主要诊断与医生一致", "医生的诊断在列出的诊断里"], B.imcs.map((r) => [esc(r.name), f1(r.primary), f1(r.listed)]),
         B.imcs.findIndex((r) => r.chosen)));
   }
+  function medtable(root) {
+    const M = D.medication, A = M.antibiotics;
+    root.insertAdjacentHTML("beforeend",
+      table(["做法（测试集 811 段，问 5 个后）", "与医生一致（F1）", "95% CI", "第 1 个是医生用了的", "精确率 / 召回率", "平均列出几类"],
+        M.rows.map((r) => [esc(r.name), f1(r.sample_f1), r.sample_f1_ci.map(f1).join("–"), f1(r.first_right),
+          `${f1(r.precision)} / ${f1(r.recall)}`, r.per_case.toFixed(1)]), M.rows.findIndex((r) => r.chosen))
+      + `<p class="small muted" style="margin:12px 0 4px">建议抗生素的问诊比例</p>`
+      + table(["", "全部问诊", "常见病毒性疾病（上感、感冒、支气管炎、腹泻、发热、咳嗽）"],
+        [["数据里的医生", f1(A.doctors), f1(A.doctors_common_viral)], ["用药模型（不加规则）", f1(A.model), f1(A.model_common_viral)],
+         ["网站现在", f1(A.website), f1(A.website_common_viral)]], 2));
+  }
   function dxcal(root) {
     const C = D.calibration;
     root.insertAdjacentHTML("beforeend", table(["测试集 3,244 条", "负对数似然", "Brier", "显示的概率的误差 ECE（分）"],
@@ -288,6 +299,10 @@
         ask_h1: n.ask_hit_at_1, kb_h1: n.kb_hit_at_1, ask_h5: n.ask_hit_at_5, kb_h5: n.kb_hit_at_5 }[e.dataset.fact];
       if (v !== undefined) e.textContent = typeof v === "number" && v >= 1000 ? v.toLocaleString("en-US") : v;
     });
+    document.querySelectorAll("[data-med]").forEach((e) => {
+      const v = { ece: f1(D.medication.ece), ors: String(D.medication.ors_doctor) }[e.dataset.med];
+      if (v !== undefined) e.textContent = v;
+    });
     document.querySelectorAll("[data-cal]").forEach((e) => {
       const v = { gain: f1(D.calibration.dev_cv_gain), T: String(D.calibration.T) }[e.dataset.cal];
       if (v !== undefined) e.textContent = v;
@@ -304,7 +319,7 @@
     document.addEventListener("keydown", (e) => { if (e.key === "Escape") lb.classList.remove("on"); });
   }
 
-  const run = { dumbbell, curves, record, understand, dxbars, dxclinical, dxbroad, dxcal, arms811, stopping, replay };
+  const run = { dumbbell, curves, record, understand, dxbars, dxclinical, dxbroad, dxcal, medtable, arms811, stopping, replay };
   document.querySelectorAll("[data-chart]").forEach((e) => run[e.dataset.chart](e));
   facts();
   lightbox();

@@ -666,6 +666,89 @@ window.PM_DATA = {
    }
   ]
  },
+ "medication": {
+  "rows": [
+   {
+    "name": "总是列最常见的 2 类（益生菌、抗生素）",
+    "chosen": false,
+    "sample_f1": 29.7,
+    "sample_f1_ci": [
+     27.3,
+     31.9
+    ],
+    "first_right": 34.6,
+    "precision": 21.2,
+    "recall": 31.7,
+    "per_case": 2.0
+   },
+   {
+    "name": "先诊断，再列这种病医生最常用的药",
+    "chosen": false,
+    "sample_f1": 49.3,
+    "sample_f1_ci": [
+     46.2,
+     52.2
+    ],
+    "first_right": 59.2,
+    "precision": 42.2,
+    "recall": 44.6,
+    "per_case": 1.41
+   },
+   {
+    "name": "参照：用医生自己的诊断，再列最常用的药",
+    "chosen": false,
+    "sample_f1": 49.0,
+    "sample_f1_ci": [
+     45.8,
+     51.7
+    ],
+    "first_right": 59.0,
+    "precision": 43.4,
+    "recall": 45.2,
+    "per_case": 1.39
+   },
+   {
+    "name": "用药模型",
+    "chosen": false,
+    "sample_f1": 54.4,
+    "sample_f1_ci": [
+     51.6,
+     57.0
+    ],
+    "first_right": 65.2,
+    "precision": 40.6,
+    "recall": 57.5,
+    "per_case": 1.89
+   },
+   {
+    "name": "网站现在：用药模型 + 处方药需 ≥50% 把握",
+    "chosen": true,
+    "sample_f1": 49.9,
+    "sample_f1_ci": [
+     47.0,
+     52.9
+    ],
+    "first_right": 62.6,
+    "precision": 44.1,
+    "recall": 47.1,
+    "per_case": 1.43
+   }
+  ],
+  "antibiotics": {
+   "doctors": 17.4,
+   "model": 37.4,
+   "website": 1.4,
+   "doctors_common_viral": 21.2,
+   "model_common_viral": 45.9,
+   "website_common_viral": 1.8,
+   "n": 811,
+   "n_common_viral": 567
+  },
+  "threshold": 0.2,
+  "rx_min": 0.5,
+  "ece": 1.23,
+  "ors_doctor": 14
+ },
  "examples": [
   {
    "id": "10541090",

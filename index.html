@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PediaMind：让真实儿科问诊数据提升 AI 预问诊能力</title>
 <meta name="description" content="用公开的真实儿科问诊数据集 IMCS-21 构建相似问诊知识库、Harness 与本地问诊模型，并用模拟家长量化问诊能力。">
-<link rel="stylesheet" href="assets/style.css?v=20261122b">
+<link rel="stylesheet" href="assets/style.css?v=20261123a">
 </head>
 <body>
 
@@ -20,7 +20,7 @@
 </header>
 
 <nav class="toc"><div class="in">
-  <a href="#video">演示</a><a href="#problem">问题</a><a href="#method">方法</a><a href="#replay">回放</a><a href="#results">问诊能力结果</a><a href="#diagnosis">诊断</a>
+  <a href="#video">演示</a><a href="#problem">问题</a><a href="#method">方法</a><a href="#replay">回放</a><a href="#results">问诊能力结果</a><a href="#diagnosis">诊断</a><a href="#medication">用药</a>
   <a href="#record">病历模型</a><a href="#understand">先听懂再问</a><a href="#screens">截图</a><a href="#safety">安全设计</a><a href="#limits">局限</a><a href="#refs">参考文献</a>
 </div></nav>
 
@@ -179,7 +179,7 @@
       <p>用测试集的真实问诊当模拟家长，比较 12 种提问方式；所有中间结果（每段问诊每一轮问了什么）都保存下来，可以逐段复查。</p>
       <p class="small muted">注意：IMCS-21 原始的"隐含症状"也包含家长已说过的症状和医生说出的疾病名，不去掉会把需要追问的症状夸大成 6 个、召回虚高。</p></div>
     <div class="card mcard"><h3><span class="badge-n">4</span>问诊模型</h3>
-      <p>只取医生"询问症状"、而且问到新症状的 <span data-fact="q_train">2,488</span> 句话训练 Qwen3-4B（QLoRA，秩 16，2 轮，19 分钟）。推荐用药的 6,685 句一句都不用，所以它只学会问、不学开药。</p>
+      <p>只取医生"询问症状"、而且问到新症状的 <span data-fact="q_train">2,488</span> 句话训练 Qwen3-4B（QLoRA，秩 16，2 轮，19 分钟）。推荐用药的 6,685 句一句都不用，所以它只学会问；开药由第 06 节的用药模型学。</p>
       <p class="small muted">猜"医生下一句问什么"：第 1 个就猜中 <span data-fact="ask_h1">40.5</span>%（知识库 <span data-fact="kb_h1">33.7</span>%），前 5 个里有 <span data-fact="ask_h5">72.3</span>%（知识库 <span data-fact="kb_h5">68.2</span>%），840 句测试集医生提问。</p></div>
   </div>
 </section>
@@ -240,7 +240,7 @@
       <li><b>病情评估</b>，以及本地儿科大模型独立读整段问诊后的<b>复核</b>。</li></ul></div>
     <div class="card"><h3 style="margin-top:0">诊断模型</h3>
       <p>多分类逻辑回归，输入是已知的症状状态和家长原话里的字词，只用训练集 2,472 段问诊训练（按"信息不全"的程度做成 14,832 条），正则强度在验证集上选。1 MB，网站在 CPU 上直接计算。主要诊断 / 其他诊断 / 鉴别诊断的写法规则也在验证集上选定。</p>
-      <p class="small muted">网站页面上不显示数据集名称；页面上的概率经过校准（见下）；不给用药建议。</p></div>
+      <p class="small muted">网站页面上不显示数据集名称；页面上的概率经过校准（见下）；用药建议见第 06 节。</p></div>
   </div>
   <div class="chart" data-chart="dxbars" style="margin-top:16px">
     <h4>诊断模型的准确率（10 类，测试集 811 段，从未参与训练）</h4>
@@ -272,18 +272,43 @@
   </ul>
 </section>
 
+<section id="medication">
+  <h2 class="sec"><span class="n">06</span>用药建议：从真实问诊里学医生怎么用药</h2>
+  <p class="lead">IMCS-21 训练集 2,472 段问诊里，1,909 段有医生的用药建议。我们用它训练用药模型，结果页在诊断之后给出"用药建议"：模型决定"哪类药"，剂量只来自指南和说明书，按孩子的体重计算。</p>
+  <div class="grid2">
+    <div class="card"><h3 style="margin-top:0">分工：模型选药类，剂量不由模型生成</h3><ul class="tight">
+      <li><b>药物分类</b>：医生说的 645 种药名、203 种药物类别归为 19 类（退热药、益生菌、蒙脱石散、止咳化痰药、抗生素……），"不用吃抗生素"这类否定说法不算；</li>
+      <li><b>用药模型</b>：输入与诊断模型相同，每类药一个逻辑回归，输出"类似情况下约 xx% 的医生会用"；参数和阈值在验证集上选，概率校准误差约 <span data-med="ece">1.2</span> 个百分点；</li>
+      <li><b>剂量</b>：退热药按体重算（国家卫健委《手足口病诊疗指南（2018 年版）》：对乙酰氨基酚 10～15 mg/kg、布洛芬 5～10 mg/kg，间隔 ≥6 小时），补液盐、锌按 WHO，维生素 D 每天 400 IU；其余写"按说明书"；不知道体重就不给数字。</li></ul></div>
+    <div class="card"><h3 style="margin-top:0">安全规则（事先定好，不在测试集上调）</h3><ul class="tight">
+      <li><b>处方药不给剂量</b>：抗生素、抗病毒药、雾化药物等只写"需要医生面诊后开具"，而且模型要至少 50% 有把握才列出；</li>
+      <li><b>腹泻一定列口服补液盐</b>（WHO 方案 A，标"指南推荐"）：数据里的在线医生很少提（测试集 811 段只有 <span data-med="ors">14</span> 段），但它是腹泻家庭治疗的第一步；</li>
+      <li><b>过敏和年龄</b>：过敏的药不给剂量；6 个月以下不用布洛芬；2 岁以下不列复方感冒药和止咳药的用法；儿童忌用阿司匹林；</li>
+      <li><b>危险信号时不给任何家庭用药</b>，只写"先不要在家自行用药，立即就医"。</li></ul></div>
+  </div>
+  <div class="chart" data-chart="medtable" style="margin-top:16px">
+    <h4>与医生这次实际建议的药类比较</h4>
+    <p class="csub">"一致"为每段问诊的 F1。高亮行：网站现在的做法。</p>
+  </div>
+  <ul class="tight" style="margin-top:12px">
+    <li><b>用药模型从数据里学到了东西</b>：比"先诊断、再按诊断列常用药"高约 5 分，甚至比用医生自己的诊断再列常用药还好；退热药、益生菌、止咳化痰药、蒙脱石散，医生用了的大多能列出。</li>
+    <li><b>安全规则让一致率低约 4.5 分，差在抗生素</b>：数据里的医生常给感冒、支气管炎的孩子开抗生素，网站不跟着学。只看模型会在 37% 的问诊里建议抗生素，网站只有约 1%，而且都写明"需医生开具"。</li>
+    <li><b>与医生一致不等于用药正确</b>：标准答案是在线医生的习惯（常开抗生素、中成药，很少提补液盐），所以模型之外加了指南规则，剂量只来自指南和说明书。</li>
+  </ul>
+</section>
+
 <section id="record">
-  <h2 class="sec"><span class="n">06</span>第一阶段：本地病历模型</h2>
+  <h2 class="sec"><span class="n">07</span>第一阶段：本地病历模型</h2>
   <p class="lead">问诊结束后，本地模型读完整的问答，识别症状并写一份病历草稿。用 IMCS-21 官方的症状识别（SR）和病历生成（MRG）指标，在同一批 200 段测试对话上比较。</p>
   <div class="chart" data-chart="record">
     <h4>病历模型：症状识别与病历生成</h4>
     <p class="csub">分数越高越好。参照：两位医生互相比较，病历得分只有 53.0；官方基线为症状识别 67.49、病历 54.26。</p>
   </div>
-  <p class="small muted" style="margin-top:8px">在全部 811 段上，微调模型的症状识别 F1 为 69.8（95% CI 68.4–71.4），病历得分 57.6（56.9–58.3）。它在本机运行、数据不出本机；批量评测时每段约 3 秒，Kimi 为 26.5 秒。它的"诊断"一项作为第二参考显示在初步诊断里；"建议"一项可能含用药，不显示。</p>
+  <p class="small muted" style="margin-top:8px">在全部 811 段上，微调模型的症状识别 F1 为 69.8（95% CI 68.4–71.4），病历得分 57.6（56.9–58.3）。它在本机运行、数据不出本机；批量评测时每段约 3 秒，Kimi 为 26.5 秒。它的"诊断"一项作为第二参考显示在初步诊断里；"建议"一项不直接显示，用药建议由第 06 节的用药模型给出。</p>
 </section>
 
 <section id="understand">
-  <h2 class="sec"><span class="n">07</span>先听懂再问：少问家长已经说过的</h2>
+  <h2 class="sec"><span class="n">08</span>先听懂再问：少问家长已经说过的</h2>
   <p class="lead">上面的评测假设 A1 完全读懂了家长开头的话。网站里靠抽取，所以在全部 811 段上单独测了这一步（每段问 5 个）。</p>
   <div class="chart" data-chart="understand">
     <h4>重复问家长已经说过的症状（次，811 段）</h4>
@@ -292,7 +317,7 @@
 </section>
 
 <section id="screens">
-  <h2 class="sec"><span class="n">08</span>网站截图</h2>
+  <h2 class="sec"><span class="n">09</span>网站截图</h2>
   <p class="lead">运行中的网站（演示账号，虚构的家庭）。点击图片放大。</p>
   <div class="gallery">
     <figure><img src="assets/img/01_intake.png" alt="勾选症状并补充家长原话" loading="lazy"><figcaption>① 家长勾选症状，再用自己的话补充</figcaption></figure>
@@ -307,21 +332,22 @@
 </section>
 
 <section id="safety">
-  <h2 class="sec"><span class="n">09</span>安全设计</h2>
+  <h2 class="sec"><span class="n">10</span>安全设计</h2>
   <div class="grid2">
     <div class="card"><ul class="tight">
       <li><b>规则优先分诊</b>：依据国家卫健委儿科分诊标准、WHO IMCI、NICE；模型只能补充症状，不能降低紧急程度；</li>
       <li><b>A2 一票否决</b>：每答一题重新分诊，发现危险信号立即停止追问、提示就医；</li>
       <li><b>危险信号优先</b>：数据追问里，危险信号候选一定先问，不交给模型挑。</li></ul></div>
     <div class="card"><ul class="tight">
-      <li><b>诊断不越过分诊、不给用药</b>：诊断不会降低分诊级别；危险信号时先给诊断和可能性，紧接着是红色"立即就医"，页面不等大模型；病历草稿和模型输出都过禁用词检查，用药句子会被删除；</li>
+      <li><b>诊断不越过分诊</b>：诊断不会降低分诊级别；危险信号时先给诊断和可能性，紧接着是红色"立即就医"，页面不等大模型，也不给家庭用药；</li>
+      <li><b>剂量不由模型生成</b>：只来自指南和说明书，按体重计算；处方药只写"需医生开具"；病历草稿和模型输出仍过禁用词检查；</li>
       <li><b>数据不出本机</b>：两个本地模型在笔记本显卡上运行，只监听本机地址；</li>
       <li><b>显存保护</b>：所有 GPU 任务限制显存，评测另有看门狗。</li></ul></div>
   </div>
 </section>
 
 <section id="limits">
-  <h2 class="sec"><span class="n">10</span>局限</h2>
+  <h2 class="sec"><span class="n">11</span>局限</h2>
   <div class="card"><ul class="tight">
     <li>模拟家长不等于真实家长：真实问诊里没谈到的症状一律按"没有"回答，衡量的是"能不能问到医生认为值得谈的症状"，不是诊断准确率。</li>
     <li>IMCS-21 只覆盖 10 种常见病、来自在线问诊；罕见病和急症问不到也测不到，所以危险信号仍由固定题库和规则先筛查。</li>
@@ -329,12 +355,13 @@
     <li>网站上要靠抽取读懂家长原话，实际效果介于"完全读懂"和"规则抽取"之间（召回约 49–55）。</li>
     <li>病历模型有时会套模板句（如没问过也写"无恶心呕吐"），辅助检查、既往史两项不如 Kimi。</li>
     <li>常见病诊断只训练了 10 种：主要诊断与医生一致约 58%，医生的诊断在列出的诊断里约 89%，还达不到替代医生的水平；诊断标签本身也有重叠和噪声。</li>
+    <li>用药模型学的是在线医生的习惯，"与医生一致"不等于用药正确；药名归类用关键词，可能有少量误归；模型不知道肝肾功能、合并用药等个体情况，这些只能由接诊医生判断。</li>
     <li>危险信号、超出常见病时的诊断靠云端大模型估计可能性，只在 72 段问诊和 62 道考试题上评过；同一个病例每次的数字会有出入；页面上的概率误差约 6–7 个百分点。</li>
   </ul></div>
 </section>
 
 <section id="refs">
-  <h2 class="sec"><span class="n">11</span>数据、工具与参考文献</h2>
+  <h2 class="sec"><span class="n">12</span>数据、工具与参考文献</h2>
   <ol class="refs">
     <li>Chen W. et al. A benchmark for automatic medical consultation system: frameworks, tasks and datasets. <i>Bioinformatics</i> 39(1), btac817, 2022.（IMCS-21 数据集与官方评测）</li>
     <li>Li S. S. et al. MediQ: Question-Asking LLMs and a Benchmark for Reliable Interactive Clinical Reasoning. arXiv:2406.00922, 2024.</li>
@@ -349,10 +376,10 @@
 
 <footer>
   PediaMind · 课程项目"儿科基座大模型与多智能体协同诊疗" · 2026 年 11 月<br>
-  本页所有评测数字由 <code>scripts/build_project_page_data.py</code> 直接从评测结果文件生成。网站的诊断由模型根据问诊作出，就诊时请交给医生核对；不提供用药建议；紧急情况请拨打 120。
+  本页所有评测数字由 <code>scripts/build_project_page_data.py</code> 直接从评测结果文件生成。网站的诊断和用药建议由模型根据问诊作出，就诊时请交给医生核对；用药前请核对说明书，处方药须由医生开具；紧急情况请拨打 120。
 </footer>
 
-<script src="assets/data.js?v=20261122b"></script>
-<script src="assets/charts.js?v=20261122b"></script>
+<script src="assets/data.js?v=20261123a"></script>
+<script src="assets/charts.js?v=20261123a"></script>
 </body>
 </html>
