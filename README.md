@@ -30,8 +30,6 @@ python tests/ocr_crosscheck.py    # 网上真实图片交叉验证（图片放�
 
 详见 [docs/部署指南.md](docs/部署指南.md)。
 
-给老师演示：照 [docs/演示手册.md](docs/演示手册.md) 的路线操作，这份手册里也写了现场出意外时怎么办；备用录屏在 `demo/PediaMind-demo.mp4`，可以用 `node scripts/demo/record_demo.mjs` 和 `python scripts/demo/make_video.py` 重新录制。
-
 ## 目录
 
 | 路径 | 内容 |
