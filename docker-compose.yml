@@ -1,0 +1,41 @@
+# PediaMind website = the app + Caddy (reverse proxy; automatic HTTPS when SITE_ADDRESS is a domain).
+#
+#   cp .env.example .env        # fill in model keys, mail, INVITE_CODE and SITE_ADDRESS
+#   docker compose up -d --build
+#   docker compose logs -f app
+#
+# Family data lives in the named volume "pediamind_data" (backup: see docs/部署指南.md).
+services:
+  app:
+    build: .
+    env_file: .env
+    environment:
+      PEDIAMIND_DATA_DIR: /data
+      HOST: 0.0.0.0
+      PUBLIC_SITE: "true"
+      # the app port is not published: only Caddy on the internal network can reach it,
+      # so its X-Forwarded-For / X-Forwarded-Proto headers are trusted
+      FORWARDED_ALLOW_IPS: "*"
+    volumes:
+      - pediamind_data:/data
+    restart: unless-stopped
+
+  caddy:
+    image: caddy:2
+    depends_on:
+      - app
+    ports:
+      - "${HTTP_PORT:-80}:80"
+      - "${HTTPS_PORT:-443}:443"
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:-:80}     # empty -> plain http on port 80
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    restart: unless-stopped
+
+volumes:
+  pediamind_data:
+  caddy_data:
+  caddy_config:

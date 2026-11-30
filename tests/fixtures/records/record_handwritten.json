@@ -1,0 +1,17 @@
+{
+ "visit_date": "2026-11-14",
+ "hospital": "",
+ "department": "儿科门诊",
+ "doctor": "李（演示）",
+ "chief_complaint": "咳嗽2天，流涕，无发热",
+ "diagnosis": "急性上呼吸道感染",
+ "treatment": "对症治疗",
+ "advice": "多饮水，5天后复诊，不适随诊",
+ "follow_up": "5天后复诊，不适随诊",
+ "expected_reminders": [
+  [
+   "2026-11-19",
+   "复诊"
+  ]
+ ]
+}

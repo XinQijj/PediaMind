@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PediaMind 儿童健康助手</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232f6fed'/%3E%3Cpath d='M32 17v30M17 32h30' stroke='white' stroke-width='9' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/static/style.css?v=20261124b">
+</head>
+<body class="logged-out">
+  <header class="topbar">
+    <a class="brand" href="#/">PediaMind<span>儿童健康助手</span></a>
+    <nav id="nav">
+      <a href="#/" data-route="">首页</a>
+      <a href="#/consult" data-route="consult">问诊</a>
+      <a href="#/journal" data-route="journal">每日状况</a>
+      <a href="#/diet" data-route="diet">膳食</a>
+      <a href="#/records" data-route="records">病历与复查</a>
+      <a href="#/family" data-route="family">家族健康</a>
+      <a href="#/insurance" data-route="insurance">保险提示</a>
+      <a href="#/settings" data-route="settings">设置</a>
+    </nav>
+    <label class="member-pick">当前孩子 <select id="member"></select></label>
+    <div id="account" class="account"></div>
+  </header>
+  <main id="view"><p class="muted">加载中…</p></main>
+  <footer>
+    诊断由 PediaMind 根据问诊作出，就诊时请把诊断和病历交给医生核对；用药前请核对说明书，处方药须由医生开具。紧急情况请拨打 120。
+    <span id="mode"></span>
+  </footer>
+  <div id="modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card"><button class="modal-x" id="modal-x" aria-label="关闭">×</button><div id="modal-body"></div></div>
+  </div>
+  <div id="toast" class="toast hidden"></div>
+  <script src="/static/app.js?v=20261124b"></script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+fastapi>=0.115
+uvicorn>=0.30
+python-multipart>=0.0.9
+pydantic>=2
+requests>=2.31
+
+# optional: only to regenerate the fictional test record photos (scripts/make_test_records.py)
+# pillow
+# numpy

@@ -1,0 +1,17 @@
+{
+ "visit_date": "2026-11-15",
+ "hospital": "",
+ "department": "小儿消化科",
+ "doctor": "张（演示）",
+ "chief_complaint": "腹泻1天，每日4-5次，稀水样便，无血",
+ "diagnosis": "急性胃肠炎",
+ "treatment": "",
+ "advice": "口服补液，清淡饮食，2天后复诊",
+ "follow_up": "2天后复诊",
+ "expected_reminders": [
+  [
+   "2026-11-17",
+   "复诊"
+  ]
+ ]
+}

@@ -1,0 +1,64 @@
+# Data-scaling check, trained to convergence (training/prepare_scaling.py): the recipe of
+# training/qlora_inquiry.yaml, except the data (imcs100, 2488 doctor questions), the output folder and early
+# stopping: validation loss on the same 300 IMCS-21 dev questions every 40 steps (~1/4 epoch), stop after 3
+# checks without improvement (at most 8 epochs), keep the best checkpoint.
+# Run from the pediamind folder:   llamafactory-cli train training/scaling/qlora_ask_conv_imcs100.yaml
+
+### model
+model_name_or_path: ../tools/models/Qwen3-4B-Instruct-2507
+trust_remote_code: false
+quantization_bit: 4
+quantization_method: bnb
+double_quantization: true
+
+### method
+stage: sft
+do_train: true
+finetuning_type: lora
+lora_target: all
+lora_rank: 16
+lora_alpha: 32
+lora_dropout: 0.05
+
+### dataset
+dataset_dir: data/derived/inquiry_sft_scaling
+dataset: imcs100
+eval_dataset: valid
+template: qwen3_nothink
+cutoff_len: 1024                    # samples are short (state + one question)
+overwrite_cache: true
+preprocessing_num_workers: 1
+dataloader_num_workers: 0
+
+### output
+output_dir: ../tools/models/scaling/ask-conv-imcs100
+logging_steps: 5
+save_steps: 40
+save_total_limit: 2
+plot_loss: true
+overwrite_output_dir: true
+save_only_model: false
+report_to: none
+
+### train
+per_device_train_batch_size: 4
+gradient_accumulation_steps: 4      # 16 samples per optimiser step
+train_sampling_strategy: group_by_length
+learning_rate: 2.0e-4
+num_train_epochs: 8.0             # upper bound; early stopping ends it sooner
+lr_scheduler_type: cosine
+warmup_ratio: 0.05
+bf16: true
+flash_attn: sdpa
+ddp_timeout: 180000000
+
+### eval
+per_device_eval_batch_size: 2
+eval_strategy: steps
+eval_steps: 40
+
+### convergence
+load_best_model_at_end: true
+metric_for_best_model: eval_loss
+greater_is_better: false
+early_stopping_steps: 3            # patience: evaluations without improvement

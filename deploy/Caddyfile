@@ -1,0 +1,13 @@
+# SITE_ADDRESS = your domain (e.g. pediamind.example.com) -> automatic HTTPS from Let's Encrypt.
+# Empty -> plain http on port 80 (only for a first test).
+{$SITE_ADDRESS::80} {
+	encode zstd gzip
+	request_body {
+		max_size 20MB
+	}
+	reverse_proxy app:8765
+	header {
+		-Server
+		Strict-Transport-Security "max-age=31536000"
+	}
+}

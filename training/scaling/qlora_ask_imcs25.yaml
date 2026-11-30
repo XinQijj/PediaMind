@@ -1,0 +1,56 @@
+# Data-scaling check (training/prepare_scaling.py): the question-model recipe of training/qlora_inquiry.yaml,
+# unchanged except the training data (imcs25) and the output folder.
+# Run from the pediamind folder:   llamafactory-cli train training/scaling/qlora_ask_imcs25.yaml
+
+### model
+model_name_or_path: ../tools/models/Qwen3-4B-Instruct-2507
+trust_remote_code: false
+quantization_bit: 4
+quantization_method: bnb
+double_quantization: true
+
+### method
+stage: sft
+do_train: true
+finetuning_type: lora
+lora_target: all
+lora_rank: 16
+lora_alpha: 32
+lora_dropout: 0.05
+
+### dataset
+dataset_dir: data/derived/inquiry_sft_scaling
+dataset: imcs25
+eval_dataset: valid
+template: qwen3_nothink
+cutoff_len: 1024                    # samples are short (state + one question)
+overwrite_cache: true
+preprocessing_num_workers: 1
+dataloader_num_workers: 0
+
+### output
+output_dir: ../tools/models/scaling/ask-imcs25
+logging_steps: 5
+save_steps: 50
+save_total_limit: 3
+plot_loss: true
+overwrite_output_dir: true
+save_only_model: false
+report_to: none
+
+### train
+per_device_train_batch_size: 4
+gradient_accumulation_steps: 4      # 16 samples per optimiser step
+train_sampling_strategy: group_by_length
+learning_rate: 2.0e-4
+num_train_epochs: 2.0               # small dataset (2,488 samples): two passes
+lr_scheduler_type: cosine
+warmup_ratio: 0.05
+bf16: true
+flash_attn: sdpa
+ddp_timeout: 180000000
+
+### eval
+per_device_eval_batch_size: 2
+eval_strategy: steps
+eval_steps: 50

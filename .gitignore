@@ -1,0 +1,16 @@
+# Local Python environment
+.venv/
+__pycache__/
+
+# Secrets and the app's local data (children's health records, uploads, outbox e-mails)
+.env
+app_data/
+
+# Raw and derived datasets: research use only, never publish
+data/
+
+# server upload package (scripts/pack_for_server.py)
+dist/
+
+# recorded demo video (large binary; re-create with scripts/demo/)
+demo/*.mp4

@@ -1,0 +1,15 @@
+# keep secrets, family data and research data out of the image
+.env
+.env.*
+!.env.example
+app_data/
+data/
+docs/
+scripts/
+tests/
+skills/
+deploy/
+.venv/
+**/__pycache__/
+*.pyc
+*.log

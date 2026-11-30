@@ -1,0 +1,56 @@
+# QLoRA fine-tune of Qwen3-4B-Instruct-2507 on IMCS-21 (LLaMA-Factory 0.9.5), sized for one 8 GB laptop GPU.
+# Run from the pediamind folder:   llamafactory-cli train training/qlora_imcs21.yaml
+# Data: data/derived/imcs21_sft (training/prepare_imcs21.py). Output: ../tools/models/pediamind-imcs21-lora
+
+### model
+model_name_or_path: ../tools/models/Qwen3-4B-Instruct-2507
+trust_remote_code: false
+quantization_bit: 4                 # NF4 base weights (bitsandbytes), LoRA trained in bf16
+quantization_method: bnb
+double_quantization: true
+
+### method
+stage: sft
+do_train: true
+finetuning_type: lora
+lora_target: all                    # every linear layer of the attention and MLP blocks
+lora_rank: 16
+lora_alpha: 32
+lora_dropout: 0.05
+
+### dataset
+dataset_dir: data/derived/imcs21_sft
+dataset: imcs21_train
+eval_dataset: imcs21_valid
+template: qwen3_nothink             # Qwen3-*-Instruct-2507 has no thinking mode
+cutoff_len: 2048                    # longest sample is 1,930 tokens (Qwen tokenizer)
+overwrite_cache: true
+preprocessing_num_workers: 1
+dataloader_num_workers: 0
+
+### output
+output_dir: ../tools/models/pediamind-imcs21-lora
+logging_steps: 10
+save_steps: 100
+save_total_limit: 4
+plot_loss: true
+overwrite_output_dir: true
+save_only_model: false
+report_to: none
+
+### train
+per_device_train_batch_size: 2
+gradient_accumulation_steps: 8      # 2 x 8 = 16 samples per optimiser step (fastest on the 8 GB GPU)
+train_sampling_strategy: group_by_length   # batch similar lengths together, less padding (transformers 5 name)
+learning_rate: 2.0e-4
+num_train_epochs: 1.0
+lr_scheduler_type: cosine
+warmup_ratio: 0.03
+bf16: true
+flash_attn: sdpa
+ddp_timeout: 180000000
+
+### eval
+per_device_eval_batch_size: 1
+eval_strategy: steps
+eval_steps: 100

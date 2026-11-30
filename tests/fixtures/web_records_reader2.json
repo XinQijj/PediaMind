@@ -1,0 +1,26 @@
+{
+ "_note": "第二读者（Claude 人工看图）对两张公开图片的转写，用来和 Kimi 的识别结果交叉验证。图片在 data/raw/web_record_images/（CC BY-SA 4.0，来源见 manifest.json），不随代码分发。'checks' 列出可以核对的要点；'unreadable' 是第二读者也认不出的部分。",
+ "web1_hk_tcm_prescription.jpg": {
+  "kind": "香港注册中医手写处方（草书）",
+  "checks": {
+   "hospital": ["紀偉光", "註冊中醫"],
+   "doctor": ["紀偉光"],
+   "visit_date": "2018-08-26",
+   "advice": ["清水", "煎至", "溫服"],
+   "follow_up": ["再診攜回原方"]
+  },
+  "unreadable": "中间三行手写药名（狂草）第二读者无法可靠辨认；姓名、病症栏被指甲剪遮住"
+ },
+ "web2_tw_outpatient_receipt.jpg": {
+  "kind": "台湾门诊医疗收据（印刷体，个人信息已被上传者打码）",
+  "checks": {
+   "hospital": ["中國醫藥大學附設醫院臺北分院"],
+   "department": ["家醫"],
+   "doctor": ["D9029"],
+   "visit_date": "2015-08-13",
+   "treatment": ["健康檢查費"],
+   "raw_text": ["700", "12946012", "N19669", "1040817-18:54", "內湖路"]
+  },
+  "unreadable": "病歷號后几位、姓名、出生日期已被打码"
+ }
+}
